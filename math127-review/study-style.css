@@ -1,0 +1,17 @@
+:root{--accent:#245da7;--soft:#e8f0fb;--line:#dce3eb}
+body{background:#f5f7fa;color:#202936}
+header{background:#fff;color:#202936;border-bottom:1px solid var(--line);padding:15px max(5vw,20px)}
+header small,#status{color:#566579}
+.mark{background:var(--soft);color:var(--accent);width:46px;height:46px;font-size:34px}
+h1{font-size:22px}
+nav{position:sticky;top:0;z-index:5;background:#fff;border-color:var(--line)}
+nav button{border-radius:20px;padding:8px 14px;font-size:14px}
+button.active,.primary{background:var(--accent);border-color:var(--accent);color:white}
+button.active:hover,.primary:hover{background:#194781}
+main{max-width:1000px}
+.card{border-color:var(--line);border-radius:12px;box-shadow:none}
+.tag,.solution,.feedback{background:var(--soft);color:#234c7d}
+.eyebrow,.stat{color:var(--accent)}
+summary{cursor:pointer;font-weight:650}
+details[open]>summary{margin-bottom:10px}
+.numbergrid button{border-radius:8px}

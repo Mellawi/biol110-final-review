@@ -98,3 +98,15 @@ topic("Unit circle and trig values","5, 12","On the unit circle, the point at an
  let [angle,ans,...wrong]=values[pick(0,2)];return symbolic(`Find sin(${angle}).`,ans,"Find the reference angle and use the sign of sine in the given quadrant.",...wrong)
 });
 topics.at(-1).hard=()=>{let values=[["7π/6","1/√3","−1/√3","√3","−√3"],["5π/3","−√3","√3","1/√3","−1/√3"],["5π/6","−1/√3","1/√3","√3","−√3"]];let [a,b,...w]=values[pick(0,2)];return symbolic(`Find tan(${a}) using the unit circle.`,b,"Divide the sine value by the cosine value, keeping the quadrant signs.",...w)};
+topic("Initial value problems","3, 5–6","Integrate the derivative, then use the initial condition to determine C.",()=>{
+ let a=pick(2,8),b=pick(1,6);return numeric(`If y′=${2*a}x and y(0)=${b}, find y(1).`,a+b,`Integrate to get y=${a}x²+C. The initial value gives C=${b}. Substitute x=1 to get ${a+b}.`,[a,b,a+b+1])
+});
+topics.at(-1).hard=()=>{let a=pick(2,8);return numeric(`If y′=${a}x and y(2)=0, find y(0).`,-2*a,`Integrate to y=${a}/2·x²+C. At x=2, C=−${2*a}. Thus y(0)=−${2*a}.`,[2*a,-a,0])};
+topic("Absolute value","6–7","For u≥0, |u|=u. For u<0, |u|=−u. Split an expression at its zeros.",()=>{
+ let a=pick(2,9);return numeric(`Evaluate |−${a}| + |${a+1}−${a+3}|.`,a+2,`The terms are ${a} and 2. Add them to obtain ${a+2}.`,[a-2,a+4,-a+2])
+});
+topics.at(-1).hard=()=>{let a=pick(2,8);return symbolic(`Differentiate |x−${a}| for x≠${a}.`,"−1 for x<a; 1 for x>a","Use the negative branch below a and the positive branch above a.", "1 on both sides","−1 on both sides","0 on both sides")};
+topic("Quadratic approximation","32","Use f(a)+f′(a)(x−a)+f″(a)(x−a)²/2 for a quadratic approximation.",()=>{
+ let a=pick(2,8);return numeric(`For f(x)=eˣ, use the quadratic approximation at 0 to estimate f(0.1). What is the estimate?`,1.105,"At 0, f=f′=f″=1. Evaluate 1+0.1+0.1²/2=1.105.",[1.1,1.01,1.2])
+});
+topics.at(-1).hard=()=>{let a=pick(2,8);return numeric(`For f(x)=x³, find the quadratic approximation's value at x=${a+1} about x=${a}.`,a**3+3*a*a+3*a,`Use f(a)=${a**3}, f′(a)=${3*a*a}, f″(a)=${6*a}. Since x−a=1, add these terms with f″/2.`,[(a+1)**3,a**3+3*a*a,a**3+6*a*a])};

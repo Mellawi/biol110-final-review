@@ -5,7 +5,7 @@ const save=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch{}};
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const stat=i=>saved.stats[i]??(saved.stats[i]={correct:0,attempts:0,streak:0});
 const mastered=i=>stat(i).streak>=4;
-let view="practice",filter="all",level="standard",mode="choice",current=null,feedback=null,examIndex=0;
+let view="study",filter="all",level="standard",mode="choice",current=null,feedback=null,examIndex=0;
 function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=pick(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
 function make(i,challenge=false){let q;for(let k=0;k<60;k++){q=(challenge&&topics[i].hard?topics[i].hard:topics[i].make)();if(!(saved.seen[i]||[]).includes(q.q))break}return {...q,i,choices:shuffle([...new Set(q.choices)])}}
 function intro(k,h,p){return `<div class="intro"><div class="eyebrow">${k}</div><h2>${h}</h2><p class="muted">${p}</p></div>`}
@@ -71,10 +71,10 @@ function clock(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
 let guideNumber=2;
 // Explicit links keep the guide's examples and practice concepts aligned.
 const guideLinks={
- 2:[0],3:[0,2],4:[1],5:[27,6],6:[8,26,22],7:[8,23],8:[25,20],
+ 1:[8,26],2:[3],3:[28,23],4:[20],5:[20,28],6:[28,29],7:[29,25],8:[25,20],
  9:[1],10:[4],11:[4],12:[27,6,24],13:[6],14:[7],15:[7,24],16:[24,8],
  17:[9,5,1],18:[10],19:[10],20:[11,10],21:[12],22:[13],23:[13],24:[14],
- 25:[15],26:[16,15],27:[16,15],28:[16,15],29:[17],30:[18],31:[3],32:[2,3],
+ 25:[15],26:[16,15],27:[16,15],28:[16,15],29:[17],30:[18],31:[3],32:[30,3],
  33:[19],34:[19,20],35:[20,21],36:[21]
 };
 function lectureTopics(n){return (guideLinks[n]||[]).map(i=>[topics[i],i]).filter(([t])=>t)}
@@ -82,7 +82,7 @@ function lectures(){
  let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
  return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+
  `<div class="layout"><aside class="card"><label>Lecture</label><select id="guideSelect">${guides.map(([n,title])=>`<option value="${n}" ${n===g[0]?"selected":""}>Lecture ${n} · ${esc(title)}</option>`).join("")}</select>
- <div class="topic"><p class="hint">Lecture 2–7 labels use the practice quiz topics where the annotated files have limited extractable text.</p></div></aside>
+ <div class="topic"><p class="hint">Lectures are organized by course chapter.</p></div></aside>
  <section><div class="card"><div class="eyebrow">Lecture ${g[0]}</div><h2>${esc(g[1])}</h2>
  <div class="topic"><h3>Theory</h3>${(guideDetails[g[0]]?.[0]||[g[2]]).map(p=>`<p class="theory-line">${esc(p)}</p>`).join("")}</div>
  <div class="topic"><h3>Worked example</h3><p class="muted">Follow the steps below to solve the example.</p>
@@ -104,7 +104,7 @@ function history(){return intro("Saved attempts","Attempt history","Review previ
 }
 function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- root.innerHTML=({practice,exam,lectures,progress,history}[view])();
+ root.innerHTML=({study:studyView,quiz:quizView,practice,exam,lectures,progress,history}[view])();
  formatMath(root);
 }
 document.addEventListener("click",ev=>{
@@ -117,6 +117,7 @@ document.addEventListener("click",ev=>{
  else if(id==="selfyes"||id==="selfno"){feedback=null;answer(id==="selfyes"?current.answer:"");next()}
  else if(d.practice!==undefined){view="practice";filter=d.practice;current=make(+filter);feedback=null;render()}
  else if(d.guide!==undefined){guideNumber=+d.guide;render()}
+ else if(d.guidejump!==undefined){guideNumber=+d.guidejump;view="lectures";render();window.scrollTo(0,0)}
  else if(id==="start"||id==="restart")startExam();
  else if(d.restore!==undefined){saved.exam=saved.exams[+d.restore];view="exam";examIndex=0;save();render()}
  else if(d.index!==undefined){examIndex=+d.index;render()}
