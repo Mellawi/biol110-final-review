@@ -39,13 +39,13 @@ topic("Critical numbers and extrema","25–26","Critical numbers occur where f�
 topic("Concavity and curve sketching","26–28","Positive f″ indicates concavity up. An inflection point requires a change in concavity.",()=>{
  let a=pick(1,7);return symbolic(`For f(x)=x³−${3*a}x, where is the graph concave down?`,"(−∞, 0)","f″(x)=6x. It is negative exactly when x<0.","(0, ∞)","(−∞, ∞)",`x=${a}`)});
 topic("Absolute extrema","29","On a closed interval, compare values at endpoints and all interior critical numbers.",()=>{
- let a=pick(1,6);return numeric(`Find the absolute minimum of f(x)=(x−${a})²+2 on [0, ${a+2}].`,2,`The critical number x=${a} lies in the interval. Its value is 2, smaller than either endpoint value.`,[a*a+2,6,0])});
+ let a=pick(1,6);return numeric(`Find the absolute minimum of f(x)=(x−${a})²+2 on [0, ${a+2}].`,2,`The critical number x=${a} lies in the interval. Its value is 2, smaller than either endpoint value.`,[a*a+2,3,0])});
 topic("Optimization","30","Express the objective in one variable using the constraint. Check critical numbers and boundaries.",()=>{
  let a=pick(4,12);return numeric(`A rectangle has perimeter ${4*a}. What side length maximizes its area?`,a,`If one side is x, the other is ${2*a}−x. A=x(${2*a}−x), so A′=${2*a}−2x=0 gives x=${a}. The second derivative is negative.`,[2*a,4*a,a/2])});
 topic("Substitution","33–34","Choose u as an inner expression whose derivative appears in the integrand. Replace dx terms consistently.",()=>{
  let n=pick(2,6);return symbolic(`Find ∫ 2x (x² + 1)^${n} dx.`,`(x²+1)^${n+1}/${n+1} + C`,`Let u=x²+1, du=2x dx. Integrate u^${n} using the power rule and substitute back.`,`(x²+1)^${n+1} + C`,`2(x²+1)^${n}/${n} + C`,`x²(x²+1)^${n+1}/${n+1} + C`)});
 topic("Riemann sums and FTC","8, 34–35","The definite integral is the limit of Riemann sums. If F′=f, ∫ from a to b f(x)dx = F(b)−F(a).",()=>{
- let b=pick(2,8);return numeric(`Evaluate ∫ from 0 to ${b} 2x dx.`,b*b,`An antiderivative is x². Evaluate at the bounds: ${b}²−0² = ${b*b}.`,[2*b,b*b*2,b])});
+ let b=pick(2,8);return numeric(`Evaluate ∫ from 0 to ${b} 2x dx.`,b*b,`An antiderivative is x². Evaluate at the bounds: ${b}²−0² = ${b*b}.`,[b*b+1,b*b*2,b])});
 topic("Area between curves","35–36","Integrate upper minus lower with respect to x, or right minus left with respect to y. Split where the ordering changes.",()=>{
  let a=pick(1,6);return numeric(`Find the area between y=${a}x and y=0 for 0≤x≤2.`,2*a,`Integrate ${a}x from 0 to 2: [${a}x²/2]₀² = ${2*a}.`,[a,4*a,0])});
 
@@ -56,30 +56,30 @@ const hard = [
  ()=>{let n=pick(3,8);return symbolic(`Use a first order binomial approximation to estimate (1+x)^${n}/(1−x) near x=0.`,`1+${n+1}x`,`The factors are approximately 1+${n}x and 1+x. Multiply and discard terms of order x² and higher.`,`1+${n}x`,`1−${n+1}x`,`${n+1}x`)},
  ()=>{let a=pick(2,7);return symbolic(`Linearize f(x)=√x at x=${a*a}, then estimate f(${a*a+1}).`,`${a}+1/${2*a}`,`L(x)=${a}+(x−${a*a})/${2*a}. Substitute x=${a*a+1}.`,`${a}+1/${a}`,`${a+1}`,`${a}−1/${2*a}`)},
  ()=>{let k=pick(2,7);return symbolic(`Solve e^(${k}t)=3 for t.`,`ln(3)/${k}`,`Take natural logs: ${k}t=ln 3. Divide by ${k}.`,`${k}ln(3)`,`ln(3)/${k*k}`,"3")}, 
- ()=>{let k=pick(2,7);return symbolic(`Differentiate y=(x²+1)^${k}x for x>0.`,`y′=y[${k}ln(x²+1)+${2*k}x²/(x²+1)]`,`Write ln y=${k}x ln(x²+1). Differentiate using the product and chain rules.`,`y′=y[${k}ln(x²+1)]`,`y′=y[${2*k}x/(x²+1)]`,"y′=0")},
- ()=>{let k=pick(2,7);return symbolic(`For y=2 cos(${k}x)+1, find the smallest positive x with y=1.`,`π/(2·${k})`,`Set cos(${k}x)=0. The first positive angle is π/2, so divide by ${k}.`,`π/${k}`,`2π/${k}`,"π/2")},
+ ()=>{let k=pick(2,7);return symbolic(`Differentiate y=(x²+1)^(${k}x) for x>0.`,`y′=y[${k}ln(x²+1)+${2*k}x²/(x²+1)]`,`Write ln y=${k}x ln(x²+1). Differentiate using the product and chain rules.`,`y′=y[${k}ln(x²+1)]`,`y′=y[${2*k}x/(x²+1)]`,"y′=0")},
+ ()=>{let k=pick(2,7);return symbolic(`For y=2 cos(${k}x)+1, find the smallest positive x with y=1.`,`π/(2·${k})`,`Set cos(${k}x)=0. The first positive angle is π/2, so divide by ${k}.`,`π/${k}`,`2π/${k}`,`3π/(2·${k})`)},
  ()=>{let k=pick(2,7);return symbolic(`Differentiate arcsin(${k}x) on its differentiability interval.`,`${k}/√(1−${k*k}x²)`,`Use the chain rule on arcsin u: u′/√(1−u²).`,"1/√(1−x²)",`${k}/(1−${k*k}x²)`,`−${k}/√(1−${k*k}x²)`)},
  ()=>{let k=pick(2,7);return symbolic(`Differentiate x²e^(${k}x).`,`e^(${k}x)(2x+${k}x²)`,`Apply the product rule and use the chain rule on the exponential.`,`2xe^(${k}x)`,`${k}x²e^(${k}x)`,`e^(${k}x)(2x+x²)`)},
  ()=>{let k=pick(2,7);return symbolic(`For x²+${k}y²=1, find y″ where y≠0.`,`−1/(${k}²y³)`,`From y′=−x/(${k}y), differentiate again. Substitute y′ and use x²+${k}y²=1 to simplify to −1/(${k*k}y³).`,`1/(${k}y)`,`−1/(${k}y³)`,"0")},
  ()=>{let a=pick(2,8);return numeric(`Evaluate lim x→${a} (x³−${a**3})/(x²−${a*a}).`,`${3*a}/2`,`Factor and cancel x−${a}. Substitute into (x²+${a}x+${a*a})/(x+${a}) to get ${3*a}/2.`,[`${a}/2`,3*a,a])},
  ()=>{let a=pick(1,6);return symbolic(`A continuous f on [0,2] satisfies f(0)=f(2)=${a}. Does IVT guarantee a zero?`,"No.","The endpoint values have the same positive sign. A zero is possible, but IVT does not guarantee one.","Yes, exactly one.","Yes, at x=1.","No, a zero is impossible.")},
  ()=>{let a=pick(2,8);return numeric(`Evaluate lim x→∞ (√(x²+${2*a}x)−x).`,a,`Rationalize. The expression becomes ${2*a}x/(√(x²+${2*a}x)+x). Divide by x to obtain ${2*a}/2.`,[2*a,0,a*a])},
- ()=>{let a=pick(2,7);return numeric(`Evaluate lim x→0 (e^(${a}x)−1−${a}x)/x².`,a*a/2,`Apply L’Hospital twice. The quotient becomes ${a*a}e^(${a}x)/2, giving ${a*a}/2.`,[a*a,a,0])},
- ()=>{let a=pick(2,7);return symbolic(`Evaluate lim x→∞ (1+${a}/x)^(2x).`,`e^${2*a}`,`The logarithm is 2x ln(1+${a}/x) → ${2*a}. Exponentiate.`,`e^${a}`,"1",`e^${a*a}`)},
+ ()=>{let a=pick(2,7);return numeric(`Evaluate lim x→0 (e^(${a}x)−1−${a}x)/x².`,a*a/2,`Apply L’Hospital twice. The quotient becomes ${a*a}e^(${a}x)/2, giving ${a*a}/2.`,[a*a,a+1,0])},
+ ()=>{let a=pick(2,7);return symbolic(`Evaluate lim x→∞ (1+${a}/x)^(2x).`,`e^${2*a}`,`The logarithm is 2x ln(1+${a}/x) → ${2*a}. Exponentiate.`,`e^${a}`,"1",`e^${2*a+1}`)},
  ()=>{let a=pick(2,8);return symbolic(`For f(x)=x³−${3*a*a}x, identify the local maximum.`,`x=−${a}`,`f′=3(x²−${a*a}) is positive outside [−${a},${a}] and negative inside. The change at −${a} gives a maximum.`,`x=${a}`,"x=0","No local maximum")},
  ()=>{let a=pick(1,6);return symbolic(`For f(x)=(x−${a})³, which statement is true at x=${a}?`,"Horizontal tangent and inflection.","f′=3(x−a)² vanishes and f″=6(x−a) changes sign.","Local minimum.","Local maximum.","Neither stationary nor an inflection.")},
  ()=>{let a=pick(2,7);return numeric(`Find the absolute maximum value of f(x)=x²−${2*a}x on [0,${3*a}].`,3*a*a,`Check x=0, x=${a}, and x=${3*a}. Values are 0, −${a*a}, and ${3*a*a}.`,[0,-a*a,a*a])},
- ()=>{let a=pick(3,9);return numeric(`A rectangle has area ${a*a}. What is its minimum perimeter?`,4*a,`With sides x and ${a*a}/x, P=2x+2${a*a}/x. Set P′=0 to get x=${a}; P=${4*a}.`,[2*a,a*a,4*a*a])},
+ ()=>{let a=pick(3,9);return numeric(`A rectangle has area ${a*a}. What is its minimum perimeter?`,4*a,`With sides x and ${a*a}/x, P=2x+2·${a*a}/x. Set P′=0 to get x=${a}; P=${4*a}.`,[2*a,4*a+1,4*a*a])},
  ()=>{let a=pick(2,7);return symbolic(`Use the tangent line to f(x)=1/x at x=${a} to estimate f(${a+1}).`,`${a-1}/${a*a}`,`L(x)=1/${a}−(x−${a})/${a*a}. At ${a+1}, this is ${a-1}/${a*a}.`,`1/${a+1}`,`1/${a}`,`${a+1}/${a*a}`)},
  ()=>{let n=pick(2,6);return symbolic(`Evaluate ∫ from 0 to 1 of 2x(x²+1)^${n} dx.`,`(2^${n+1}−1)/${n+1}`,`Set u=x²+1. Bounds become 1 and 2. Integrate u^${n} to obtain [u^${n+1}/${n+1}] from 1 to 2.`,`2^${n}/${n}`,"0",`2^${n+1}/${n+1}`)},
- ()=>{let a=pick(2,7);return numeric(`If ∫₀¹ f(x)dx=${a} and ∫₁³ f(x)dx=−2, evaluate ∫₃⁰ 2f(x)dx.`,4-2*a,`Add the integrals to get ${a}-2, multiply by 2, and reverse the bounds to change the sign.`,[2*a-4,2*a+4,a-2])},
+ ()=>{let a=pick(2,7);return numeric(`If ∫₀¹ f(x)dx=${a} and ∫₁³ f(x)dx=−2, evaluate ∫₃⁰ 2f(x)dx.`,4-2*a,`Add the integrals to get ${a}-2, multiply by 2, and reverse the bounds to change the sign.`,[2*a-3,2*a+4,a+2])},
  ()=>{let a=pick(2,7);return numeric(`Find the area enclosed by y=x² and y=${a*a}.`,`4·${a**3}/3`,`Intersections are x=±${a}. Integrate ${a*a}−x² from −${a} to ${a}, giving 4a³/3.`,[`2·${a**3}/3`,`${a**3}/3`,`4·${a**2}/3`])}
 ];
 topics.forEach((t,i)=>t.hard=hard[i]);
 
 topic("Related rates","6–8","Differentiate the relationship with respect to time before substituting values.",()=>{
  let r=pick(2,8),v=pick(2,6);
- return numeric(`A circle's radius is ${r} cm and grows at ${v} cm/s. How fast is its area growing?`,`${2*r*v}π cm²/s`,`A=πr², so dA/dt=2πr dr/dt=${2*r*v}π cm²/s.`,[`${r*v}π cm²/s`,`${r*r*v}π cm²/s`,`${2*r}π cm²/s`])});
+ return numeric(`A circle's radius is ${r} cm and grows at ${v} cm/s. How fast is its area growing?`,`${2*r*v}π cm²/s`,`A=πr², so dA/dt=2πr dr/dt=${2*r*v}π cm²/s.`,[`${r*v}π cm²/s`,`${(r*r+1)*v}π cm²/s`,`${2*r*v+1}π cm²/s`])});
 topics.at(-1).hard=()=>{let r=pick(2,8),v=pick(2,5);return numeric(`A sphere has radius ${r} cm and volume increasing at ${v} cm³/s. Find dr/dt.`,`${v}/(${4*r*r}π) cm/s`,`V=4πr³/3. Differentiate to get dV/dt=4πr² dr/dt and solve.`,[`${v}/(${r}π) cm/s`,`${4*r*r*v}π cm/s`,"0"])};
 topic("Differential equations","6–8","The order of a differential equation is the highest derivative present.",()=>{
  return symbolic("What is the order of y″ + x(y′)³ = y?","2","The highest derivative is y″. The power on y′ does not change the order.","1","3","4")});

@@ -2,7 +2,7 @@
 function formatMathText(text, depth=0) {
  const escapeMath = s => String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
  if(depth>5)return escapeMath(text);
- const atom = String.raw`(?:[√a-zA-Zπ]?\([^()\n]*\)|[a-zA-Z0-9π∞√]+(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|\^(?:\([^()\n]*\)|[-−]?\d+|[a-zA-Z]))?)`;
+ const atom = String.raw`(?:[a-zA-Z√π]*[′″]?\([^()\n]*\)|[a-zA-Z0-9π∞√]+)(?:[⁰¹²³⁴⁵⁶⁷⁸⁹⁻⁺]+|\^(?:\([^()\n]*\)|[-−]?\d+|[a-zA-Z]))?`;
  const fraction = new RegExp("(" + atom + ")\\s*/\\s*(" + atom + ")", "g");
  function powers(s) {
   const re=/\^(?:\(([^()\n]*)\)|([-−]?\d+|[a-zA-Z]))/g;
