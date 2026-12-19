@@ -1,0 +1,127 @@
+const root=document.querySelector("#app"), key="math127-review-v1";
+let saved={stats:{},seen:{},exam:null,history:[],exams:[]};
+try{saved={...saved,...JSON.parse(localStorage.getItem(key)||"{}")}}catch{}
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(saved))}catch{}};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const stat=i=>saved.stats[i]??(saved.stats[i]={correct:0,attempts:0,streak:0});
+const mastered=i=>stat(i).streak>=4;
+let view="practice",filter="all",level="standard",mode="choice",current=null,feedback=null,examIndex=0;
+function shuffle(a){a=[...a];for(let i=a.length-1;i>0;i--){let j=pick(0,i);[a[i],a[j]]=[a[j],a[i]]}return a}
+function make(i,challenge=false){let q;for(let k=0;k<60;k++){q=(challenge&&topics[i].hard?topics[i].hard:topics[i].make)();if(!(saved.seen[i]||[]).includes(q.q))break}return {...q,i,choices:shuffle([...new Set(q.choices)])}}
+function intro(k,h,p){return `<div class="intro"><div class="eyebrow">${k}</div><h2>${h}</h2><p class="muted">${p}</p></div>`}
+function next(){
+ let ids=topics.map((_,i)=>i).filter(i=>!mastered(i)&&(filter==="all"||String(i)===filter));
+ if(!ids.length){current=null;feedback=null;render();return}
+ let retry=feedback&&!feedback.correct&&ids.includes(current?.i)?current.i:null;
+ let weighted=ids.flatMap(i=>Array(stat(i).attempts>0&&stat(i).streak===0?3:1).fill(i));
+ let i=retry??weighted[pick(0,weighted.length-1)];current=make(i,level==="hard"||stat(i).streak>=2);feedback=null;render();
+}
+function answer(value){
+ if(feedback||!current)return;
+ let correct=value===current.answer,s=stat(current.i);s.attempts++;if(correct){s.correct++;s.streak++}else s.streak=0;
+ let seen=saved.seen[current.i]??(saved.seen[current.i]=[]);seen.push(current.q);if(seen.length>100)seen.shift();
+ saved.history.push({date:Date.now(),q:current.q,answer:current.answer,work:current.work,i:current.i,value,correct});
+ feedback={value,correct};save();render();
+}
+function practice(){
+ let count=topics.filter((_,i)=>mastered(i)).length;
+ let side=`<aside><div class="card"><div class="eyebrow">Session settings</div>
+ <label>Topic</label><select id="filter"><option value="all">All topics</option>${topics.map((t,i)=>`<option value="${i}" ${filter===String(i)?"selected":""}>${esc(t.name)}</option>`).join("")}</select>
+ <label>Difficulty</label><select id="level"><option value="standard" ${level==="standard"?"selected":""}>Standard</option><option value="hard" ${level==="hard"?"selected":""}>Hard</option></select>
+ <label>Question format</label><select id="mode"><option value="choice" ${mode==="choice"?"selected":""}>Multiple choice</option><option value="written" ${mode==="written"?"selected":""}>Written solution</option></select>
+ <div class="topic"><div class="eyebrow">Mastery</div><strong>${count} / ${topics.length} concepts</strong><div class="bar"><i style="width:${100*count/topics.length}%"></i></div><p class="hint">Four correct answers in a row mark a concept mastered. A wrong answer resets the streak.</p></div></div></aside>`;
+ let body;
+ if(!current)body='<div class="card"><h3>Concepts mastered</h3><p>Choose another topic or reset progress on the Progress page.</p></div>';
+ else{
+ let t=topics[current.i],s=stat(current.i);
+ body=`<section class="card"><div class="row between"><span class="tag">${esc(t.name)}</span><span class="muted">Lectures ${esc(t.lectures)}</span></div>
+ <div class="question">${esc(current.q)}</div>`;
+ if(mode==="choice")body+=`<div class="options">${current.choices.map((c,j)=>`<button class="option ${feedback?(c===current.answer?"right":c===feedback.value?"wrong":""):""}" data-choice="${j}" ${feedback?"disabled":""}><span class="letter">${String.fromCharCode(65+j)}</span>${esc(c)}</button>`).join("")}</div>`;
+ else body+=`<label>Your solution</label><textarea id="written" placeholder="Work through the steps here" ${feedback?"disabled":""}></textarea>${feedback?"":'<button class="primary" id="reveal">Reveal solution</button>'}`;
+ if(feedback)body+=`<div class="feedback"><strong>${mode==="written"?"Compare your solution":feedback.correct?"Correct":"Review the solution"}</strong><p>${esc(current.work)}</p><p><strong>Answer</strong> ${esc(current.answer)}</p></div>
+ ${mode==="written"?'<div class="row"><button id="selfyes">I got it right</button><button id="selfno">I need practice</button></div>':'<button class="primary" id="next">Next question</button>'}`;
+ else if(level==="hard")body+='<p class="hint">Hard questions combine rules or require additional reasoning.</p>';
+ body+=`</section><div class="card"><div class="eyebrow">Concept notes</div><p>${esc(t.rule)}</p><p class="hint">Current streak ${s.streak} / 4 · ${s.attempts} attempts</p></div>`;
+ }
+ return intro("Adaptive practice","Practice by concept","Work through fresh variations, review mistakes, and return to weaker concepts.")+`<div class="layout">${side}<div>${body}</div></div>`;
+}
+function startExam(){
+ if(saved.exam?.finished&&!saved.exams.some(e=>e.start===saved.exam.start))saved.exams.push(saved.exam);
+ let ids=shuffle(topics.map((_,i)=>i));
+ let qs=Array.from({length:34},(_,j)=>make(ids[j%ids.length],j>=18));
+ saved.exam={qs,answers:{},written:{},start:Date.now(),finished:false,grades:{}};examIndex=0;save();render();
+}
+function exam(){
+ let e=saved.exam;
+ let head=intro("Timed simulation","Mock final","18 multiple choice and 16 full answer problems. Allow 150 minutes. Show your steps for full answer problems.");
+ if(!e)return head+'<div class="card"><button class="primary" id="start">Start mock final</button></div>';
+ let q=e.qs[examIndex],mc=examIndex<18,remaining=Math.max(0,150*60-Math.floor((Date.now()-e.start)/1000));
+ let score=e.qs.slice(0,18).filter((q,i)=>e.answers[i]===q.answer).length;
+ let body=`<div class="card"><div class="row between"><strong>${e.finished?"Review results":"Time remaining"}</strong><span id="timer" class="tag">${e.finished?`${score}/18 multiple choice correct`:clock(remaining)}</span></div>
+ <div class="numbergrid">${e.qs.map((_,i)=>`<button data-index="${i}" class="${i===examIndex?"selected":""} ${e.answers[i]!==undefined||e.written[i]?"done":""}">${i+1}</button>`).join("")}</div></div>
+ <div class="card"><span class="tag">Problem ${examIndex+1} · ${mc?"Multiple choice":"Full answer"}</span><div class="question">${esc(q.q)}</div>`;
+ if(mc)body+=`<div class="options">${q.choices.map((c,j)=>`<button data-exchoice="${j}" class="option ${e.answers[examIndex]===c?"selected":""} ${e.finished&&c===q.answer?"right":""}" ${e.finished?"disabled":""}>${String.fromCharCode(65+j)}. ${esc(c)}</button>`).join("")}</div>`;
+ else body+=`<label>Your working</label><textarea id="exwritten" ${e.finished?"readonly":""}>${esc(e.written[examIndex]||"")}</textarea>`;
+ if(e.finished)body+=`<div class="solution"><strong>Worked solution</strong><br>${esc(q.work)}<br>Answer: ${esc(q.answer)}</div>${mc?"":`<label>Self assessment</label><select id="grade"><option value="">Choose</option><option value="full" ${e.grades[examIndex]==="full"?"selected":""}>Full credit</option><option value="partial" ${e.grades[examIndex]==="partial"?"selected":""}>Partial credit</option><option value="zero" ${e.grades[examIndex]==="zero"?"selected":""}>No credit</option></select>`}`;
+ body+=`<div class="row between"><button id="prev" ${examIndex===0?"disabled":""}>Previous</button><button id="nextEx" ${examIndex===33?"disabled":""}>Next</button></div></div>
+ <button class="primary" id="${e.finished?"restart":"finish"}">${e.finished?"Start a new mock final":"Finish and review"}</button>`;
+ return head+body;
+}
+function clock(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
+let guideNumber=2;
+function lectureTopics(n){return topics.map((t,i)=>[t,i]).filter(([t])=>t.lectures.split(",").some(x=>{let m=x.trim().match(/^(\d+)(?:–(\d+))?$/);return m&&n>=+m[1]&&n<=(+m[2]||+m[1])}))}
+function lectures(){
+ let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
+ return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+
+ `<div class="layout"><aside class="card"><label>Lecture</label><select id="guideSelect">${guides.map(([n,title])=>`<option value="${n}" ${n===g[0]?"selected":""}>Lecture ${n} · ${esc(title)}</option>`).join("")}</select>
+ <div class="topic"><p class="hint">Lecture 2–7 labels use the practice quiz topics where the annotated files have limited extractable text.</p></div></aside>
+ <section><div class="card"><div class="eyebrow">Lecture ${g[0]}</div><h2>${esc(g[1])}</h2><p>${esc(g[2])}</p>
+ <div class="topic"><div class="eyebrow">Worked example</div><div class="solution">${esc(g[3])}</div></div>
+ <div class="topic"><div class="eyebrow">Common mistake</div><p>${esc(g[4])}</p></div></div>
+ <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}</div>
+ <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===2?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;
+}
+function progress(){return intro("Your results","Progress","Progress stays in this browser.")+`<div class="card">${topics.map((t,i)=>{let s=stat(i);return `<div class="topic"><div class="row between"><strong>${esc(t.name)}</strong><span>${mastered(i)?"Mastered":s.streak+"/4 streak"}</span></div><div class="bar"><i style="width:${Math.min(100,s.streak*25)}%"></i></div><span class="hint">${s.correct} correct / ${s.attempts} attempts</span></div>`}).join("")}<button id="reset" class="danger">Reset practice progress</button></div>`}
+const baseProgress=progress;
+progress=function(){
+ let total=saved.history.length,correct=saved.history.filter(h=>h.correct).length,master=topics.filter((_,i)=>mastered(i)).length;
+ let lectures=[...new Set(topics.flatMap(t=>t.lectures.split(",").flatMap(x=>{let m=x.trim().match(/^(\d+)(?:–(\d+))?$/);return m?Array.from({length:(+m[2]||+m[1])-(+m[1])+1},(_,j)=>+m[1]+j):[]})))].sort((a,b)=>a-b);
+ return `<div class="grid"><div class="card"><div class="eyebrow">Attempts including repeats</div><div class="stat">${total}</div></div><div class="card"><div class="eyebrow">Correct</div><div class="stat">${correct}</div></div><div class="card"><div class="eyebrow">Concepts mastered</div><div class="stat">${master}/${topics.length}</div></div></div>`+baseProgress()+`<div class="card"><h3>Mastery by lecture</h3>${lectures.map(l=>{let ids=topics.map((t,i)=>[t,i]).filter(([t])=>t.lectures.split(",").some(x=>{let m=x.trim().match(/^(\d+)(?:–(\d+))?$/);return m&&l>=+m[1]&&l<=(+m[2]||+m[1])}));return `<div class="topic">Lecture ${l} · ${ids.filter(([,i])=>mastered(i)).length}/${ids.length} linked concepts mastered</div>`}).join("")}</div>`;
+};
+function history(){return intro("Saved attempts","Attempt history","Review previous answers and explanations, including repeated questions.")+
+ (saved.history.length?[...saved.history].reverse().map(h=>`<div class="card"><div class="row between"><span class="tag">${esc(topics[h.i].name)}</span><span>${h.correct?"Correct":"Incorrect"}</span></div><p class="question">${esc(h.q)}</p><p>Your answer · ${esc(h.value||"Needs practice")}</p><details><summary>Show solution</summary><div class="solution">${esc(h.work)}\nAnswer: ${esc(h.answer)}</div></details></div>`).join(""):'<div class="card">No attempts yet.</div>')+
+ (saved.exams.length?`<div class="card"><h3>Past mock finals</h3>${saved.exams.map((e,i)=>`<div class="topic">${new Date(e.start).toLocaleString()} · ${e.qs.slice(0,18).filter((q,j)=>e.answers[j]===q.answer).length}/18 MC correct <button data-restore="${i}">Review</button></div>`).join("")}</div>`:"");
+}
+function render(){
+ document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
+ root.innerHTML=({practice,exam,lectures,progress,history}[view])();
+}
+document.addEventListener("click",ev=>{
+ let b=ev.target.closest("button");if(!b)return;
+ let d=b.dataset,id=b.id;
+ if(d.view){view=d.view;if(view==="practice"&&!current)next();else render()}
+ else if(d.choice!==undefined)answer(current.choices[+d.choice]);
+ else if(id==="next")next();
+ else if(id==="reveal"){feedback={written:true};let draft=document.querySelector("#written").value;render();document.querySelector("#written").value=draft}
+ else if(id==="selfyes"||id==="selfno"){feedback=null;answer(id==="selfyes"?current.answer:"");next()}
+ else if(d.practice!==undefined){view="practice";filter=d.practice;current=make(+filter);feedback=null;render()}
+ else if(d.guide!==undefined){guideNumber=+d.guide;render()}
+ else if(id==="start"||id==="restart")startExam();
+ else if(d.restore!==undefined){saved.exam=saved.exams[+d.restore];view="exam";examIndex=0;save();render()}
+ else if(d.index!==undefined){examIndex=+d.index;render()}
+ else if(id==="prev"||id==="nextEx"){examIndex+=id==="prev"?-1:1;render()}
+ else if(d.exchoice!==undefined){saved.exam.answers[examIndex]=saved.exam.qs[examIndex].choices[+d.exchoice];save();render()}
+ else if(id==="finish"&&confirm("Finish the mock final and show solutions?")){saved.exam.finished=true;save();render()}
+ else if(id==="reset"&&confirm("Reset all practice progress?")){saved.stats={};saved.seen={};current=null;feedback=null;save();render()}
+});
+document.addEventListener("change",ev=>{
+ let el=ev.target;
+ if(el.id==="filter"){filter=el.value;next()}
+ if(el.id==="level"){level=el.value;next()}
+ if(el.id==="mode"){mode=el.value;render()}
+ if(el.id==="guideSelect"){guideNumber=+el.value;render()}
+ if(el.id==="grade"){saved.exam.grades[examIndex]=el.value;save()}
+});
+document.addEventListener("input",ev=>{if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
+setInterval(()=>{if(view==="exam"&&saved.exam&&!saved.exam.finished){let s=Math.max(0,9000-Math.floor((Date.now()-saved.exam.start)/1000));let el=document.querySelector("#timer");if(el)el.textContent=clock(s);if(s===0){saved.exam.finished=true;save();render()}}},1000);
+next();
