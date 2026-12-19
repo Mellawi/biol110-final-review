@@ -69,7 +69,15 @@ function exam(){
 }
 function clock(s){return `${Math.floor(s/60)}:${String(s%60).padStart(2,"0")}`}
 let guideNumber=2;
-function lectureTopics(n){return topics.map((t,i)=>[t,i]).filter(([t])=>t.lectures.split(",").some(x=>{let m=x.trim().match(/^(\d+)(?:–(\d+))?$/);return m&&n>=+m[1]&&n<=(+m[2]||+m[1])}))}
+// Explicit links keep the guide's examples and practice concepts aligned.
+const guideLinks={
+ 2:[0],3:[0,2],4:[1],5:[27,6],6:[8,26,22],7:[8,23],8:[25,20],
+ 9:[1],10:[4],11:[4],12:[27,6,24],13:[6],14:[7],15:[7,24],16:[24,8],
+ 17:[9,5,1],18:[10],19:[10],20:[11,10],21:[12],22:[13],23:[13],24:[14],
+ 25:[15],26:[16,15],27:[16,15],28:[16,15],29:[17],30:[18],31:[3],32:[2,3],
+ 33:[19],34:[19,20],35:[20,21],36:[21]
+};
+function lectureTopics(n){return (guideLinks[n]||[]).map(i=>[topics[i],i]).filter(([t])=>t)}
 function lectures(){
  let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
  return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+

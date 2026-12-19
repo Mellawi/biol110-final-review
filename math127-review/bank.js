@@ -93,3 +93,8 @@ topics.at(-1).hard=()=>{let k=pick(2,7);return symbolic(`Differentiate F(x)=∫ 
 topic("Rational and product derivatives","6–8, 16","The product rule is (uv)′=u′v+uv′. The quotient rule is (u/v)′=(u′v−uv′)/v².",()=>{
  let k=pick(2,8);return symbolic(`Differentiate x/(${k}+x).`,`${k}/(${k}+x)²`,"The quotient rule gives ((k+x)−x)/(k+x)².",`1/(${k}+x)²`,`1/(${k}+x)`,"1")});
 topics.at(-1).hard=()=>{let k=pick(2,7);return symbolic(`Differentiate x²/(x+${k}).`,`x(x+${2*k})/(x+${k})²`,"Apply the quotient rule and factor the numerator.",`2x/(x+${k})²`,"2x","x²/(x+2)")};
+topic("Unit circle and trig values","5, 12","On the unit circle, the point at angle θ is (cos θ, sin θ). Use the reference angle and quadrant to find signs.",()=>{
+ let values=[["7π/6","−1/2","√3/2","1/2","−√3/2"],["5π/6","1/2","−√3/2","−1/2","√3/2"],["4π/3","−√3/2","√3/2","1/2","−1/2"]];
+ let [angle,ans,...wrong]=values[pick(0,2)];return symbolic(`Find sin(${angle}).`,ans,"Find the reference angle and use the sign of sine in the given quadrant.",...wrong)
+});
+topics.at(-1).hard=()=>{let values=[["7π/6","1/√3","−1/√3","√3","−√3"],["5π/3","−√3","√3","1/√3","−1/√3"],["5π/6","−1/√3","1/√3","√3","−√3"]];let [a,b,...w]=values[pick(0,2)];return symbolic(`Find tan(${a}) using the unit circle.`,b,"Divide the sine value by the cosine value, keeping the quadrant signs.",...w)};
