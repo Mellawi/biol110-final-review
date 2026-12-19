@@ -26,7 +26,7 @@ function answer(value){
 function practice(){
  let count=topics.filter((_,i)=>mastered(i)).length;
  let side=`<aside><div class="card"><div class="eyebrow">Session settings</div>
- <label>Topic</label><select id="filter"><option value="all">All topics</option>${topics.map((t,i)=>`<option value="${i}" ${filter===String(i)?"selected":""}>${esc(t.name)}</option>`).join("")}</select>
+ <label>Topic</label><select id="filter"><option value="all">All topics</option>${topics.map((t,i)=>({t,i,first:Math.min(...(t.lectures.match(/\d+/g)||["999"]).map(Number))})).sort((a,b)=>a.first-b.first||a.i-b.i).map(({t,i})=>`<option value="${i}" ${filter===String(i)?"selected":""}>Lec ${esc(t.lectures)} · ${esc(t.name)}</option>`).join("")}</select>
  <label>Difficulty</label><select id="level"><option value="standard" ${level==="standard"?"selected":""}>Standard</option><option value="hard" ${level==="hard"?"selected":""}>Hard</option></select>
  <label>Question format</label><select id="mode"><option value="choice" ${mode==="choice"?"selected":""}>Multiple choice</option><option value="written" ${mode==="written"?"selected":""}>Written solution</option></select>
  <div class="topic"><div class="eyebrow">Mastery</div><strong>${count} / ${topics.length} concepts</strong><div class="bar"><i style="width:${100*count/topics.length}%"></i></div><p class="hint">Four correct answers in a row mark a concept mastered. A wrong answer resets the streak.</p></div></div></aside>`;
