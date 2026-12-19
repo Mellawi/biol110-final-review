@@ -1,0 +1,5 @@
+.math-frac{display:inline-flex;flex-direction:column;vertical-align:middle;align-items:stretch;text-align:center;font-family:Cambria,'Times New Roman',serif;font-size:1.06em;line-height:1.15;margin:0 .13em;white-space:nowrap}
+.math-num,.math-den{display:block;padding:0 .16em}
+.math-num{border-bottom:1px solid currentColor;padding-bottom:.09em}
+.math-den{padding-top:.09em}
+sup{font-size:.72em;line-height:0;vertical-align:super}

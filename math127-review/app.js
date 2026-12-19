@@ -95,6 +95,7 @@ function history(){return intro("Saved attempts","Attempt history","Review previ
 function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
  root.innerHTML=({practice,exam,lectures,progress,history}[view])();
+ formatMath(root);
 }
 document.addEventListener("click",ev=>{
  let b=ev.target.closest("button");if(!b)return;
