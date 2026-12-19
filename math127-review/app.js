@@ -75,8 +75,10 @@ function lectures(){
  return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+
  `<div class="layout"><aside class="card"><label>Lecture</label><select id="guideSelect">${guides.map(([n,title])=>`<option value="${n}" ${n===g[0]?"selected":""}>Lecture ${n} · ${esc(title)}</option>`).join("")}</select>
  <div class="topic"><p class="hint">Lecture 2–7 labels use the practice quiz topics where the annotated files have limited extractable text.</p></div></aside>
- <section><div class="card"><div class="eyebrow">Lecture ${g[0]}</div><h2>${esc(g[1])}</h2><p>${esc(g[2])}</p>
- <div class="topic"><div class="eyebrow">Worked example</div><div class="solution">${esc(g[3])}</div></div>
+ <section><div class="card"><div class="eyebrow">Lecture ${g[0]}</div><h2>${esc(g[1])}</h2>
+ <div class="topic"><h3>Theory</h3>${(guideDetails[g[0]]?.[0]||[g[2]]).map(p=>`<p class="theory-line">${esc(p)}</p>`).join("")}</div>
+ <div class="topic"><h3>Worked example</h3><p class="muted">Follow the steps below to solve the example.</p>
+ <ol class="steps">${(guideDetails[g[0]]?.[1]||[g[3]]).map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
  <div class="topic"><div class="eyebrow">Common mistake</div><p>${esc(g[4])}</p></div></div>
  <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}</div>
  <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===2?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;

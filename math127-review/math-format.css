@@ -3,3 +3,6 @@
 .math-num{border-bottom:1px solid currentColor;padding-bottom:.09em}
 .math-den{padding-top:.09em}
 sup{font-size:.72em;line-height:0;vertical-align:super}
+.theory-line{margin:12px 0;line-height:1.65}
+.steps{padding-left:25px;margin:12px 0;line-height:1.65}
+.steps li{padding:7px 0 7px 5px}
