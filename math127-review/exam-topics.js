@@ -260,6 +260,15 @@ const examLectureMap=[
  [24,25],[26],[27,28],[29],[30],[2,31,32],[32],[33,34],[34],[35,36],
  [5,8],[16,17],[14,15],[27,28],[4,34,35],[22,23]
 ];
+// Keep practice labels and progress summaries consistent with the lecture guide.
+const originalLectureMap=[
+ [6,9,18,19],[9,17],[16,31,32],[2,3,31],[10,11],[17],[12,13],[14,15],
+ [1,2,3,16,17],[16,17],[18,19,20],[20,29],[21,24],[22,23],[23],[24,25,26,29],
+ [26,27,28],[29],[30],[33,34],[4,5,8,34,35],[35,36],[3],[3,6],
+ [12,15,16],[8],[1,3,17],[12],[5,6],[6,7],[32]
+];
+if(originalLectureMap.length!==firstExamTopic)throw Error("Practice lecture map length mismatch");
+originalLectureMap.forEach((ls,i)=>topics[i].lectures=ls.join(", "));
 for(const k of Object.keys(supplementLinks))delete supplementLinks[k];
 if(examLectureMap.length!==topics.length-firstExamTopic)throw Error("Lecture map length mismatch");
 examLectureMap.forEach((ls,j)=>{

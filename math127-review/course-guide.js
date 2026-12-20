@@ -26,6 +26,7 @@ for(const [n,entry] of Object.entries(outlineUpdates)){
 }
 guides.sort((a,b)=>a[0]-b[0]);
 Object.assign(guideDetails,{
+ 7:[["For real u, |u|=u when u≥0 and |u|=−u when u<0. Use these branches to solve inequalities and differentiate.","For F(x)=∫ from a to x of f(t)dt, the FTC gives F′(x)=f(x) where f is continuous."],["To solve |x−2|≤3, write −3≤x−2≤3.","Add 2 to obtain −1≤x≤5.","The solution is [−1,5]."]],
  1:[["The derivative is the limit of the difference quotient as the input change tends to zero.","Power, product, quotient and chain rules let you differentiate many expressions without expanding the definition."],["For f(x)=x², form (f(3+h)−f(3))/h.","Expand to get (6h+h²)/h=6+h for h≠0.","Let h→0. The slope is 6."]],
  2:[["The tangent line at a is L(x)=f(a)+f′(a)(x−a). It approximates f near a.","Use a nearby input where the derivative is easy to evaluate."],["For f(x)=√x, choose a=4. Then f(4)=2.","Compute f′(4)=1/(2√4)=1/4.","Substitute x=4.1 into L(x)=2+(x−4)/4 to get 2.025."]],
  3:[["The differential dy=f′(x)dx estimates a small change in y. The exact change is f(x+dx)−f(x).","A differential equation contains derivatives of an unknown function. Its order is the highest derivative."],["For y=x³, differentiate to get f′(x)=3x².","Write dy=3x²dx.","At x=2 and dx=0.1, dy=3·4·0.1=1.2."]],
