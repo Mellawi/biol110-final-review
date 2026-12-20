@@ -77,6 +77,9 @@ const guideLinks={
  25:[15],26:[16,15],27:[16,15],28:[16,15],29:[17],30:[18],31:[3],32:[30,3],
  33:[19],34:[19,20],35:[20,21],36:[21]
 };
+for(const [lecture,ids] of Object.entries(supplementLinks)){
+ guideLinks[lecture]=[...new Set([...(guideLinks[lecture]||[]),...ids])];
+}
 function lectureTopics(n){return (guideLinks[n]||[]).map(i=>[topics[i],i]).filter(([t])=>t)}
 function lectures(){
  let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
@@ -96,7 +99,7 @@ function lectures(){
  ${exercises.map((q,j)=>`<details class="topic"><summary>Example ${j+1} · ${esc(topics[q.i].name)}</summary>
  <p class="question">${esc(q.q)}</p><details><summary>Show solution</summary><div class="solution">${esc(q.work)}<br>Answer: ${esc(q.answer)}</div></details></details>`).join("")}</div>
  <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}<button data-lecturequiz="${g[0]}">Quiz on this lecture</button></div>
- <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===2?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;
+ <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===1?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;
 }
 function progress(){return intro("Your results","Progress","Progress stays in this browser.")+`<div class="card">${topics.map((t,i)=>{let s=stat(i);return `<div class="topic"><div class="row between"><strong>${esc(t.name)}</strong><span>${mastered(i)?"Mastered":s.streak+"/4 streak"}</span></div><div class="bar"><i style="width:${Math.min(100,s.streak*25)}%"></i></div><span class="hint">${s.correct} correct / ${s.attempts} attempts</span></div>`}).join("")}<button id="reset" class="danger">Reset practice progress</button></div>`}
 const baseProgress=progress;
@@ -111,7 +114,7 @@ function history(){return intro("Saved attempts","Attempt history","Review previ
 }
 function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- root.innerHTML=({study:studyView,quiz:quizView,practice,exam,lectures,progress,history}[view])();
+ root.innerHTML=({study:studyView,quiz:quizView,walkthrough:walkthroughView,practice,exam,lectures,progress,history}[view])();
  formatMath(root);
 }
 document.addEventListener("click",ev=>{
@@ -143,6 +146,7 @@ document.addEventListener("change",ev=>{
  if(el.id==="level"){level=el.value;next()}
  if(el.id==="mode"){mode=el.value;render()}
  if(el.id==="guideSelect"){guideNumber=+el.value;render()}
+ if(el.id==="walkthroughSet"){walkthroughSet=+el.value;render()}
  if(el.id==="grade"){saved.exam.grades[examIndex]=el.value;save()}
 });
 document.addEventListener("input",ev=>{if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
