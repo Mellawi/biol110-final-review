@@ -1,4 +1,4 @@
-let quizVersion="full",fullQuizNumber=1,fullQuizIndex=0;
+let quizVersion="solved",fullQuizNumber=1,fullQuizIndex=0;
 const fullQuizList=()=>practiceQuestions.filter(q=>q.quiz===fullQuizNumber&&!(q.quiz===1&&q.number<=5)&&!(q.quiz===2&&q.number===6));
 function selectFullQuizChoice(letter){
  const q=fullQuizList()[fullQuizIndex];if(!q||!q.choices.includes(letter))return;
@@ -6,8 +6,8 @@ function selectFullQuizChoice(letter){
  store[key]=q.multiple?(old.includes(letter)?old.filter(x=>x!==letter):[...old,letter]):[letter];save();
 }
 function completeQuizView(){
- const tabs=`<div class="quiz-tabs row"><button data-quiz-version="full" class="${quizVersion==="full"?"primary":""}">Practice PDF with choices</button>
- <button data-quiz-version="solved" class="${quizVersion==="solved"?"primary":""}">Quiz solutions and worked answers</button></div>`;
+ const tabs=`<div class="quiz-tabs row"><button data-quiz-version="full" class="${quizVersion==="full"?"primary":""}">Practice PDF with original choices</button>
+ <button data-quiz-version="solved" class="${quizVersion==="solved"?"primary":""}">Quiz questions and practice choices</button></div>`;
  if(quizVersion==="solved")return tabs+sourcePracticeView(true);
  const list=fullQuizList();fullQuizIndex=Math.max(0,Math.min(fullQuizIndex,list.length-1));
  const q=list[fullQuizIndex],key=sourceKey(q),chosen=saved.fullQuizChoices?.[key]||[];

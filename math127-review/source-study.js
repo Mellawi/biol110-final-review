@@ -30,17 +30,17 @@ function sourcePracticeView(isQuiz=false){
  <p class="muted">Write your answer below or work on paper. Enlarge the question if the math or graph is small.</p>
  ${sourceImage(q.question,"Original quiz question")}
  <button class="source-zoom-button" data-source-zoom="${q.question}">Enlarge question</button>
- <label for="sourceWork">Your answer or working <span class="muted">(optional)</span></label>
- <textarea id="sourceWork" data-question-key="${sourceKey(q)}" placeholder="Write your answer or notes here, or work on paper.">${esc(saved.sourceWork?.[sourceKey(q)]||"")}</textarea>
- ${sourceRevealed?`<div class="source-answer"><h3>2. Check the supplied solution</h3>
+ ${practiceAlternatives[sourceKey(q)]?sourceAlternativeView(q):`<label for="sourceWork">Your answer or working <span class="muted">(optional)</span></label>
+ <textarea id="sourceWork" data-question-key="${sourceKey(q)}" placeholder="Write your answer or notes here, or work on paper.">${esc(saved.sourceWork?.[sourceKey(q)]||"")}</textarea>`}
+ ${sourceRevealed?`<div class="source-answer"><h3>Worked solution</h3>
  ${sourceImage(q.solution,"Supplied quiz solution")}
  <button class="source-zoom-button" data-source-zoom="${q.solution}">Enlarge solution</button>
- <h3>3. Mark your answer</h3><p class="muted">Compare your work with the solution. Your choice saves automatically.</p>
- <div class="row"><button data-source-grade="yes" class="primary">Got it right</button><button data-source-grade="no">Revisit this question</button></div></div>`:
- `<div class="source-check"><button class="primary" data-source-reveal>Show solution</button><p class="hint">Try the question before opening the solution.</p></div>`}
+ ${practiceAlternatives[sourceKey(q)]?"":`<h3>3. Mark your answer</h3><p class="muted">Compare your work with the solution. Your choice saves automatically.</p>
+ <div class="row"><button data-source-grade="yes" class="primary">Got it right</button><button data-source-grade="no">Revisit this question</button></div>`}</div>`:
+ practiceAlternatives[sourceKey(q)]?"":`<div class="source-check"><button class="primary" data-source-reveal>Show solution</button><p class="hint">Try the question before opening the solution.</p></div>`}
  <div class="row between source-nav"><button data-source-step="-1" ${sourceIndex===0?"disabled":""}>Previous question</button><button data-source-step="1" ${sourceIndex===list.length-1?"disabled":""}>Next question</button></div>
  </article>`:`<div class="card"><h3>No questions to revisit yet</h3><p>Mark a question for review and it will appear here.</p><button data-source-quiz="1">Open Quiz 1</button></div>`}
- <p class="hint source-note">These questions come from the uploaded quiz solutions. Some original answer choices are absent, so you mark your own work.</p>
+ <p class="hint source-note">Questions and solutions come from the uploaded quiz solutions. Practice choices are added where the original distractors are missing. Original choices are available in the separate practice PDF view.</p>
  <dialog id="sourceZoom" class="source-dialog"><div class="row between"><strong>Enlarged view</strong><div class="row"><button data-source-zoom-toggle>Zoom in</button><button data-source-close>Close</button></div></div><div class="source-zoom-scroll"><img id="sourceZoomImage" alt="Enlarged quiz page"></div></dialog>`;
 }
 function sourceImage(path,alt){return `<img class="source-page" src="${path}" alt="${alt}" loading="eager">`}

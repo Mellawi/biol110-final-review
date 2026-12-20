@@ -121,6 +121,8 @@ document.addEventListener("click",ev=>{
  else if(d.fullQuizStep!==undefined){fullQuizIndex+=+d.fullQuizStep;render();window.scrollTo(0,0)}
  else if(d.fullQuizChoice!==undefined){selectFullQuizChoice(d.fullQuizChoice);render()}
  else if(d.sourceZoom!==undefined){const dialog=document.querySelector("#sourceZoom");document.querySelector("#sourceZoomImage").src=d.sourceZoom;dialog.classList.remove("zoomed");dialog.querySelector("[data-source-zoom-toggle]").textContent="Zoom in";dialog.showModal()}
+ else if(d.sourceAlternative!==undefined)selectSourceAlternative(d.sourceAlternative);
+ else if(d.sourceCheck!==undefined)checkSourceAlternative();
  else if(d.sourceZoomToggle!==undefined){const dialog=document.querySelector("#sourceZoom"),zoomed=dialog.classList.toggle("zoomed");b.textContent=zoomed?"Fit to screen":"Zoom in"}
  else if(d.sourceRestart!==undefined){sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
  else if(d.sourceMissed!==undefined){sourceScope="missed";sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
