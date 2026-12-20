@@ -17,3 +17,28 @@ details[open]>summary{margin-bottom:10px}
 .numbergrid button{border-radius:8px}
 
 .source-page{display:block;max-width:100%;height:auto;margin:18px 0;background:white;border:1px solid #d9dfd8;border-radius:6px}
+
+.source-controls{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);gap:16px;align-items:end;padding:16px 20px}
+.source-controls label{margin-top:0}
+.source-card{max-width:960px;margin-left:auto;margin-right:auto}
+.source-card h3{margin:18px 0 7px;font-size:19px}
+.source-card .source-page{width:auto;max-width:100%;height:auto;margin:14px 0;background:#fff}
+.source-progress{margin:12px 0}
+.source-progress .bar{margin:5px 0}
+.source-check,.source-nav,.source-answer{margin-top:20px}
+.source-answer{border-top:1px solid #d9dfd8;padding-top:3px}
+.source-nav{border-top:1px solid #d9dfd8;padding-top:16px}
+.source-zoom-button{font-size:13px;padding:7px 11px}
+.source-note{max-width:960px;margin:8px auto}
+.source-dialog{width:min(96vw,1300px);max-width:96vw;max-height:94vh;border:1px solid #c7d1cb;border-radius:14px;padding:16px;background:white;color:#202b30}
+.source-dialog::backdrop{background:#172d35aa}
+.source-zoom-scroll{overflow:auto;max-height:78vh;margin-top:12px}
+.source-zoom-scroll img{display:block;max-width:none;min-width:100%;height:auto}
+.source-dialog .row{padding-bottom:8px}
+@media(max-width:720px){.source-controls{grid-template-columns:1fr;gap:10px}.source-card{padding:15px}.source-nav button{flex:1}.source-dialog{padding:10px}}
+
+.source-zoom-scroll img{width:100%;min-width:0}
+.source-dialog.zoomed .source-zoom-scroll img{width:180%;max-width:none}
+.source-card textarea{min-height:85px}
+.source-card .row button{margin-top:3px}
+.source-answer{scroll-margin-top:15px}

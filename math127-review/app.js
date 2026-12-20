@@ -117,13 +117,18 @@ function render(){
 document.addEventListener("click",ev=>{
  let b=ev.target.closest("button");if(!b)return;
  let d=b.dataset,id=b.id;
- if(d.sourceOpen!==undefined)sourceOpen(d.sourceOpen);
- else if(d.sourceLecture!==undefined){sourceScope="l"+d.sourceLecture;sourceIndex=0;sourceRevealed=false;view="practice";render()}
- else if(d.sourceQuiz!==undefined){sourceScope="q"+d.sourceQuiz;sourceIndex=0;sourceRevealed=false;view="practice";render()}
+ if(d.sourceZoom!==undefined){const dialog=document.querySelector("#sourceZoom");document.querySelector("#sourceZoomImage").src=d.sourceZoom;dialog.classList.remove("zoomed");dialog.querySelector("[data-source-zoom-toggle]").textContent="Zoom in";dialog.showModal()}
+ else if(d.sourceZoomToggle!==undefined){const dialog=document.querySelector("#sourceZoom"),zoomed=dialog.classList.toggle("zoomed");b.textContent=zoomed?"Fit to screen":"Zoom in"}
+ else if(d.sourceRestart!==undefined){sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
+ else if(d.sourceMissed!==undefined){sourceScope="missed";sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
+ else if(d.sourceClose!==undefined)document.querySelector("#sourceZoom").close();
+ else if(d.sourceOpen!==undefined)sourceOpen(d.sourceOpen);
+ else if(d.sourceLecture!==undefined){sourceScope="l"+d.sourceLecture;sourceIndex=0;sourceRevealed=false;sourceComplete=false;view="practice";render()}
+ else if(d.sourceQuiz!==undefined){sourceScope="q"+d.sourceQuiz;sourceIndex=0;sourceRevealed=false;sourceComplete=false;view="practice";render()}
  else if(d.sourceIndex!==undefined){sourceIndex=+d.sourceIndex;sourceRevealed=false;render()}
- else if(d.sourceStep!==undefined){sourceIndex+=+d.sourceStep;sourceRevealed=false;render()}
- else if(d.sourceReveal!==undefined){sourceRevealed=true;render()}
- else if(d.sourceGrade!==undefined)sourceGrade(d.sourceGrade==="yes");
+ else if(d.sourceStep!==undefined){sourceIndex+=+d.sourceStep;sourceRevealed=false;render();window.scrollTo(0,0)}
+ else if(d.sourceReveal!==undefined){sourceRevealed=true;render();document.querySelector(".source-answer")?.scrollIntoView({behavior:"smooth",block:"start"})}
+ else if(d.sourceGrade!==undefined){sourceGrade(d.sourceGrade==="yes");window.scrollTo(0,0)}
  else if(d.sourceMockStart!==undefined){if(!saved.sourceMock||saved.sourceMock.finished||confirm("Replace the unfinished timed practice?"))sourceMockStart()}
  else if(d.sourceMockIndex!==undefined){sourceMockIndex=+d.sourceMockIndex;render()}
  else if(d.sourceMockStep!==undefined){sourceMockIndex+=+d.sourceMockStep;render()}
@@ -151,7 +156,8 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
  let el=ev.target;
- if(el.id==="sourceScope"){sourceScope=el.value;sourceIndex=0;sourceRevealed=false;render()}
+ if(el.id==="sourceJump"){sourceIndex=+el.value;sourceRevealed=false;sourceComplete=false;render()}
+ if(el.id==="sourceScope"){sourceScope=el.value;sourceIndex=0;sourceRevealed=false;sourceComplete=false;render()}
  if(el.id==="filter"){filter=el.value;next()}
  if(el.id==="level"){level=el.value;next()}
  if(el.id==="mode"){mode=el.value;render()}
@@ -159,5 +165,5 @@ document.addEventListener("change",ev=>{
  if(el.id==="walkthroughSet"){walkthroughSet=+el.value;render()}
  if(el.id==="grade"){saved.exam.grades[examIndex]=el.value;save()}
 });
-document.addEventListener("input",ev=>{if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
+document.addEventListener("input",ev=>{if(ev.target.id==="sourceWork"){(saved.sourceWork??={})[ev.target.dataset.questionKey]=ev.target.value;save()}if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
 render();
