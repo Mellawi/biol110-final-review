@@ -80,15 +80,22 @@ const guideLinks={
 function lectureTopics(n){return (guideLinks[n]||[]).map(i=>[topics[i],i]).filter(([t])=>t)}
 function lectures(){
  let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
+ let exercises=linked.slice(0,3).flatMap(([t,i])=>[make(i),make(i,true)]);
  return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+
  `<div class="layout"><aside class="card"><label>Lecture</label><select id="guideSelect">${guides.map(([n,title])=>`<option value="${n}" ${n===g[0]?"selected":""}>Lecture ${n} · ${esc(title)}</option>`).join("")}</select>
  <div class="topic"><p class="hint">Lectures are organized by course chapter.</p></div></aside>
  <section><div class="card"><div class="eyebrow">Lecture ${g[0]}</div><h2>${esc(g[1])}</h2>
  <div class="topic"><h3>Theory</h3>${(guideDetails[g[0]]?.[0]||[g[2]]).map(p=>`<p class="theory-line">${esc(p)}</p>`).join("")}</div>
+ ${(courseNotes[g[0]]||[]).map(([title,theory,example])=>`<div class="topic"><h3>${esc(title)}</h3>
+ <p class="theory-line">${esc(theory)}</p><div class="eyebrow">Worked example</div>
+ <ol class="steps">${example.split(/(?<=\.)\s+(?=[A-Z])/).map(s=>`<li>${esc(s)}</li>`).join("")}</ol></div>`).join("")}
  <div class="topic"><h3>Worked example</h3><p class="muted">Follow the steps below to solve the example.</p>
  <ol class="steps">${(guideDetails[g[0]]?.[1]||[g[3]]).map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
  <div class="topic"><div class="eyebrow">Common mistake</div><p>${esc(g[4])}</p></div></div>
- <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}</div>
+ <div class="card"><h3>Worked practice</h3><p class="muted">Try each question before opening its solution.</p>
+ ${exercises.map((q,j)=>`<details class="topic"><summary>Example ${j+1} · ${esc(topics[q.i].name)}</summary>
+ <p class="question">${esc(q.q)}</p><details><summary>Show solution</summary><div class="solution">${esc(q.work)}<br>Answer: ${esc(q.answer)}</div></details></details>`).join("")}</div>
+ <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}<button data-lecturequiz="${g[0]}">Quiz on this lecture</button></div>
  <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===2?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;
 }
 function progress(){return intro("Your results","Progress","Progress stays in this browser.")+`<div class="card">${topics.map((t,i)=>{let s=stat(i);return `<div class="topic"><div class="row between"><strong>${esc(t.name)}</strong><span>${mastered(i)?"Mastered":s.streak+"/4 streak"}</span></div><div class="bar"><i style="width:${Math.min(100,s.streak*25)}%"></i></div><span class="hint">${s.correct} correct / ${s.attempts} attempts</span></div>`}).join("")}<button id="reset" class="danger">Reset practice progress</button></div>`}
@@ -118,6 +125,10 @@ document.addEventListener("click",ev=>{
  else if(d.practice!==undefined){view="practice";filter=d.practice;current=make(+filter);feedback=null;render()}
  else if(d.guide!==undefined){guideNumber=+d.guide;render()}
  else if(d.guidejump!==undefined){guideNumber=+d.guidejump;view="lectures";render();window.scrollTo(0,0)}
+ else if(d.lecturequiz!==undefined){
+  if(saved.quiz&&!saved.quiz.finished&&!confirm("Replace the unfinished quiz?"))return;
+  quizScope="l"+d.lecturequiz;quizCount=5;view="quiz";startQuiz();window.scrollTo(0,0)
+ }
  else if(id==="start"||id==="restart")startExam();
  else if(d.restore!==undefined){saved.exam=saved.exams[+d.restore];view="exam";examIndex=0;save();render()}
  else if(d.index!==undefined){examIndex=+d.index;render()}
