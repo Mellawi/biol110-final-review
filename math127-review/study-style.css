@@ -42,3 +42,7 @@ details[open]>summary{margin-bottom:10px}
 .source-card textarea{min-height:85px}
 .source-card .row button{margin-top:3px}
 .source-answer{scroll-margin-top:15px}
+
+.quiz-tabs{margin:0 0 18px}
+.source-file-link{font-size:14px;color:#17645e;text-decoration:underline;display:inline-block;margin:9px 0}
+.source-card .topic h3{margin-top:8px}

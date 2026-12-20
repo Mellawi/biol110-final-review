@@ -111,13 +111,16 @@ function history(){return intro("Saved attempts","Attempt history","Review previ
 }
 function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- root.innerHTML=({study:studyView,quiz:()=>sourcePracticeView(true),walkthrough:walkthroughView,practice:()=>sourcePracticeView(false),exam:sourceMockView,lectures,progress:sourceProgressView,history:sourceHistoryView}[view])();
+ root.innerHTML=({study:studyView,quiz:()=>completeQuizView(),walkthrough:walkthroughView,practice:()=>sourcePracticeView(false),exam:sourceMockView,lectures,progress:sourceProgressView,history:sourceHistoryView}[view])();
  formatMath(root);
 }
 document.addEventListener("click",ev=>{
  let b=ev.target.closest("button");if(!b)return;
  let d=b.dataset,id=b.id;
- if(d.sourceZoom!==undefined){const dialog=document.querySelector("#sourceZoom");document.querySelector("#sourceZoomImage").src=d.sourceZoom;dialog.classList.remove("zoomed");dialog.querySelector("[data-source-zoom-toggle]").textContent="Zoom in";dialog.showModal()}
+ if(d.quizVersion!==undefined){quizVersion=d.quizVersion;render()}
+ else if(d.fullQuizStep!==undefined){fullQuizIndex+=+d.fullQuizStep;render();window.scrollTo(0,0)}
+ else if(d.fullQuizChoice!==undefined){selectFullQuizChoice(d.fullQuizChoice);render()}
+ else if(d.sourceZoom!==undefined){const dialog=document.querySelector("#sourceZoom");document.querySelector("#sourceZoomImage").src=d.sourceZoom;dialog.classList.remove("zoomed");dialog.querySelector("[data-source-zoom-toggle]").textContent="Zoom in";dialog.showModal()}
  else if(d.sourceZoomToggle!==undefined){const dialog=document.querySelector("#sourceZoom"),zoomed=dialog.classList.toggle("zoomed");b.textContent=zoomed?"Fit to screen":"Zoom in"}
  else if(d.sourceRestart!==undefined){sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
  else if(d.sourceMissed!==undefined){sourceScope="missed";sourceIndex=0;sourceComplete=false;sourceRevealed=false;render();window.scrollTo(0,0)}
@@ -156,6 +159,8 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
  let el=ev.target;
+ if(el.id==="fullQuizSelect"){fullQuizNumber=+el.value;fullQuizIndex=0;render()}
+ if(el.id==="fullQuizJump"){fullQuizIndex=+el.value;render()}
  if(el.id==="sourceJump"){sourceIndex=+el.value;sourceRevealed=false;sourceComplete=false;render()}
  if(el.id==="sourceScope"){sourceScope=el.value;sourceIndex=0;sourceRevealed=false;sourceComplete=false;render()}
  if(el.id==="filter"){filter=el.value;next()}
@@ -165,5 +170,5 @@ document.addEventListener("change",ev=>{
  if(el.id==="walkthroughSet"){walkthroughSet=+el.value;render()}
  if(el.id==="grade"){saved.exam.grades[examIndex]=el.value;save()}
 });
-document.addEventListener("input",ev=>{if(ev.target.id==="sourceWork"){(saved.sourceWork??={})[ev.target.dataset.questionKey]=ev.target.value;save()}if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
+document.addEventListener("input",ev=>{if(ev.target.id==="fullQuizWork"){(saved.fullQuizWork??={})[ev.target.dataset.key]=ev.target.value;save()}if(ev.target.id==="sourceWork"){(saved.sourceWork??={})[ev.target.dataset.questionKey]=ev.target.value;save()}if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
 render();
