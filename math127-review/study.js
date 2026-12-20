@@ -12,9 +12,9 @@ const methods=[
  ["Find area between curves","Find intersections. For vertical slices integrate upper minus lower. For horizontal slices integrate right minus left. Split where boundaries change."]
 ];
 function studyView(){
- return intro("MATH 127","Final exam study guide","Browse the course by chapter, review formulas, and practice with a scored quiz.")+
+ return intro("MATH 127","Final exam study guide","Browse the course by chapter, review formulas, and practice with the original quizzes.")+
  `<div class="card"><h3>Exam format</h3><p>The final has 18 multiple choice and 16 full answer problems. The allotted time is 150 minutes. Show your work for full answer problems.</p>
- <div class="row"><button class="primary" data-view="quiz">Start a quiz</button><button data-view="exam">Mock final</button></div></div>
+ <div class="row"><button class="primary" data-view="quiz">Start a quiz</button><button data-view="exam">Timed practice</button></div></div>
  <div class="card"><h3>Chapter map</h3>${chapters.map(c=>`<details class="topic"><summary>${esc(c.name)}</summary><div class="numbergrid">${guides.filter(g=>g[0]>=c.range[0]&&g[0]<=c.range[1]).map(g=>`<button data-guidejump="${g[0]}">Lec ${g[0]} · ${esc(g[1])}</button>`).join("")}</div></details>`).join("")}</div>
  <div class="card"><h3>Formula sheet</h3>${formulaSections.map(([name,items])=>`<details class="topic"><summary>${esc(name)}</summary>${items.map(f=>`<div class="solution">${esc(f)}</div>`).join("")}</details>`).join("")}</div>
  <div class="card"><h3>Choosing a method</h3>${methods.map(([name,body])=>`<details class="topic"><summary>${esc(name)}</summary><p>${esc(body)}</p></details>`).join("")}</div>

@@ -83,7 +83,7 @@ for(const [lecture,ids] of Object.entries(supplementLinks)){
 function lectureTopics(n){return (guideLinks[n]||[]).map(i=>[topics[i],i]).filter(([t])=>t)}
 function lectures(){
  let g=guides.find(g=>g[0]===guideNumber)||guides[0],linked=lectureTopics(g[0]);
- let exercises=linked.slice(0,3).flatMap(([t,i])=>[make(i),make(i,true)]);
+ 
  return intro("Course reference","Lecture guide","Choose a lecture to review its main ideas, worked example and common mistake.")+
  `<div class="layout"><aside class="card"><label>Lecture</label><select id="guideSelect">${guides.map(([n,title])=>`<option value="${n}" ${n===g[0]?"selected":""}>Lecture ${n} · ${esc(title)}</option>`).join("")}</select>
  <div class="topic"><p class="hint">Lectures are organized by course chapter.</p></div></aside>
@@ -95,10 +95,7 @@ function lectures(){
  <div class="topic"><h3>Worked example</h3><p class="muted">Follow the steps below to solve the example.</p>
  <ol class="steps">${(guideDetails[g[0]]?.[1]||[g[3]]).map(p=>`<li>${esc(p)}</li>`).join("")}</ol></div>
  <div class="topic"><div class="eyebrow">Common mistake</div><p>${esc(g[4])}</p></div></div>
- <div class="card"><h3>Worked practice</h3><p class="muted">Try each question before opening its solution.</p>
- ${exercises.map((q,j)=>`<details class="topic"><summary>Example ${j+1} · ${esc(topics[q.i].name)}</summary>
- <p class="question">${esc(q.q)}</p><details><summary>Show solution</summary><div class="solution">${esc(q.work)}<br>Answer: ${esc(q.answer)}</div></details></details>`).join("")}</div>
- <div class="card"><h3>Related practice</h3>${linked.length?linked.map(([t,i])=>`<div class="topic"><strong>${esc(t.name)}</strong><p class="muted">${esc(t.rule)}</p><button data-practice="${i}">Practice concept</button></div>`).join(""):"<p>Choose a related concept in Practice.</p>"}<button data-lecturequiz="${g[0]}">Quiz on this lecture</button></div>
+ <div class="card"><h3>Original quiz questions</h3><p class="muted">Browse the supplied quizzes and their official solutions.</p><button data-source-lecture="${g[0]}">Practice this lecture topic</button> <button data-view="practice">Browse all quizzes</button></div>
  <div class="row between"><button data-guide="${g[0]-1}" ${g[0]===1?"disabled":""}>Previous lecture</button><button data-guide="${g[0]+1}" ${g[0]===36?"disabled":""}>Next lecture</button></div></section></div>`;
 }
 function progress(){return intro("Your results","Progress","Progress stays in this browser.")+`<div class="card">${topics.map((t,i)=>{let s=stat(i);return `<div class="topic"><div class="row between"><strong>${esc(t.name)}</strong><span>${mastered(i)?"Mastered":s.streak+"/4 streak"}</span></div><div class="bar"><i style="width:${Math.min(100,s.streak*25)}%"></i></div><span class="hint">${s.correct} correct / ${s.attempts} attempts</span></div>`}).join("")}<button id="reset" class="danger">Reset practice progress</button></div>`}
@@ -114,13 +111,25 @@ function history(){return intro("Saved attempts","Attempt history","Review previ
 }
 function render(){
  document.querySelectorAll("[data-view]").forEach(b=>b.classList.toggle("active",b.dataset.view===view));
- root.innerHTML=({study:studyView,quiz:quizView,walkthrough:walkthroughView,practice,exam,lectures,progress,history}[view])();
+ root.innerHTML=({study:studyView,quiz:()=>sourcePracticeView(true),walkthrough:walkthroughView,practice:()=>sourcePracticeView(false),exam:sourceMockView,lectures,progress:sourceProgressView,history:sourceHistoryView}[view])();
  formatMath(root);
 }
 document.addEventListener("click",ev=>{
  let b=ev.target.closest("button");if(!b)return;
  let d=b.dataset,id=b.id;
- if(d.view){view=d.view;if(view==="practice"&&!current)next();else render()}
+ if(d.sourceOpen!==undefined)sourceOpen(d.sourceOpen);
+ else if(d.sourceLecture!==undefined){sourceScope="l"+d.sourceLecture;sourceIndex=0;sourceRevealed=false;view="practice";render()}
+ else if(d.sourceQuiz!==undefined){sourceScope="q"+d.sourceQuiz;sourceIndex=0;sourceRevealed=false;view="practice";render()}
+ else if(d.sourceIndex!==undefined){sourceIndex=+d.sourceIndex;sourceRevealed=false;render()}
+ else if(d.sourceStep!==undefined){sourceIndex+=+d.sourceStep;sourceRevealed=false;render()}
+ else if(d.sourceReveal!==undefined){sourceRevealed=true;render()}
+ else if(d.sourceGrade!==undefined)sourceGrade(d.sourceGrade==="yes");
+ else if(d.sourceMockStart!==undefined){if(!saved.sourceMock||saved.sourceMock.finished||confirm("Replace the unfinished timed practice?"))sourceMockStart()}
+ else if(d.sourceMockIndex!==undefined){sourceMockIndex=+d.sourceMockIndex;render()}
+ else if(d.sourceMockStep!==undefined){sourceMockIndex+=+d.sourceMockStep;render()}
+ else if(d.sourceMockFinish!==undefined){if(confirm("Finish and show solutions?")){saved.sourceMock.finished=true;save();render()}}
+ else if(d.sourceMockGrade!==undefined){saved.sourceMock.grades[sourceMockIndex]=d.sourceMockGrade==="yes";save();render()}
+ else if(d.view){view=d.view;render()}
  else if(d.choice!==undefined)answer(current.choices[+d.choice]);
  else if(id==="next")next();
  else if(id==="reveal"){feedback={written:true};let draft=document.querySelector("#written").value;render();document.querySelector("#written").value=draft}
@@ -142,6 +151,7 @@ document.addEventListener("click",ev=>{
 });
 document.addEventListener("change",ev=>{
  let el=ev.target;
+ if(el.id==="sourceScope"){sourceScope=el.value;sourceIndex=0;sourceRevealed=false;render()}
  if(el.id==="filter"){filter=el.value;next()}
  if(el.id==="level"){level=el.value;next()}
  if(el.id==="mode"){mode=el.value;render()}
@@ -150,5 +160,4 @@ document.addEventListener("change",ev=>{
  if(el.id==="grade"){saved.exam.grades[examIndex]=el.value;save()}
 });
 document.addEventListener("input",ev=>{if(ev.target.id==="exwritten"&&!saved.exam.finished){saved.exam.written[examIndex]=ev.target.value;save()}});
-setInterval(()=>{if(view==="exam"&&saved.exam&&!saved.exam.finished){let s=Math.max(0,9000-Math.floor((Date.now()-saved.exam.start)/1000));let el=document.querySelector("#timer");if(el)el.textContent=clock(s);if(s===0){saved.exam.finished=true;save();render()}}},1000);
-next();
+render();
